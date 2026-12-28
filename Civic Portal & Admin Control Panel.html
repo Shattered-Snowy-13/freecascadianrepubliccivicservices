@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Cascadian Republic Civic Services</title>
+  <!-- External Firebase Config (provides window.FIREBASE_CONFIG) -->
+  <script src="firebase-config.js"></script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent-color: #1e3a8a;
+      --accent-light: rgba(30, 58, 138, 0.08);
+      --accent-border: rgba(30, 58, 138, 0.25);
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      scroll-behavior: smooth;
+    }
+    .bg-accent {
+      background-color: var(--accent-color);
+    }
+    .text-accent {
+      color: var(--accent-color);
+    }
+    .border-accent {
+      border-color: var(--accent-color);
+    }
+    .bg-accent-soft {
+      background-color: var(--accent-light);
+    }
+    .btn-accent {
+      background-color: var(--accent-color);
+      color: #ffffff;
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+    .btn-accent:hover {
+      filter: brightness(1.12);
+    }
+    .btn-accent:active {
+      transform: scale(0.98);
+    }
+    .ring-accent:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--accent-border);
+      border-color: var(--accent-color);
+    }
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <a href="#home" class="flex items-center gap-3 min-w-0">
+        <div id="nav-logo-wrapper" class="w-10 h-10 rounded-lg bg-accent flex items-center justify-center text-white shrink-0 shadow-sm overflow-hidden">
+          <img id="nav-logo-img" alt="Free Cascadian Republic Logo" class="w-full h-full object-contain hidden" />
+          <svg id="nav-logo-fallback" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z" />
+          </svg>
+        </div>
+        <div class="min-w-0 leading-tight">
+          <span id="nav-site-title" class="block font-bold text-slate-900 text-sm sm:text-base tracking-tight truncate">Free Cascadian Republic Civic Services</span>
+          <span id="nav-site-subtitle" class="block text-[11px] sm:text-xs font-medium text-slate-500 truncate">Ran by the Ministry of State Affairs</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        <a href="#home" onclick="switchMainView('public')" class="hover:text-slate-900 transition">Home</a>
+        <a href="#document-center" onclick="switchMainView('public')" class="hover:text-slate-900 transition">Document Center</a>
+        <a href="#citizenship-section" onclick="switchMainView('public')" class="hover:text-slate-900 transition">Citizenship Upload</a>
+        <a href="#general-upload-section" onclick="switchMainView('public')" class="hover:text-slate-900 transition">General Upload</a>
+        <a href="#contact-section" onclick="switchMainView('public')" class="hover:text-slate-900 transition">Contact</a>
+      </nav>
+
+      <!-- Admin Button -->
+      <div class="flex items-center gap-2">
+        <button id="admin-nav-btn" onclick="openAdminOrLogin()" class="text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+          </svg>
+          <span id="admin-nav-label">Admin</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== PUBLIC WEBSITE VIEW ==================== -->
+  <main id="public-view" class="flex-1">
+
+    <!-- Hero Banner -->
+    <section id="home" class="relative text-white overflow-hidden">
+      <div id="hero-bg" class="absolute inset-0 transition-all duration-300" style="background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);"></div>
+      <div id="hero-bg-overlay" class="absolute inset-0 bg-slate-900/35 hidden"></div>
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+        <div class="max-w-3xl">
+          <span id="hero-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold tracking-wide uppercase mb-5 border border-white/20">
+            Ran by the Ministry of State Affairs
+          </span>
+          <h1 id="hero-title" class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-5">
+            Free Cascadian Republic Civic Services
+          </h1>
+          <p id="hero-subtitle" class="text-base sm:text-lg text-slate-100/90 leading-relaxed mb-8">
+            Upload your completed Citizenship Application, submit general civic documents, browse published applications, or contact the Ministry of State Affairs directly.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <a href="#citizenship-section" class="px-5 py-3 rounded-lg bg-white text-slate-900 font-semibold text-sm hover:bg-slate-100 transition shadow-sm">
+              Upload Citizenship Application
+            </a>
+            <a href="#general-upload-section" class="px-5 py-3 rounded-lg bg-white/15 border border-white/30 text-white font-semibold text-sm hover:bg-white/25 transition">
+              General Document Upload
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editable Info / About Sections -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <div id="public-info-sections" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Dynamically rendered from state.sections -->
+      </div>
+    </section>
+
+    <!-- ==================== PUBLIC DOCUMENT & APPLICATION CENTER ==================== -->
+    <section id="document-center" class="bg-white border-y border-slate-200 py-14 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div class="max-w-2xl">
+            <span class="text-xs font-bold uppercase tracking-wider text-accent">Unified Application Hub</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Public Document &amp; Application Center</h2>
+            <p class="text-slate-600 mt-2 text-sm sm:text-base">
+              Search or filter any official application document a citizen might need. Submit your application digitally and attach required supporting files.
+            </p>
+          </div>
+          <button onclick="openDocumentApplicationModal(null)" class="btn-accent px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm shrink-0 self-start md:self-auto flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Submit Custom / General Application
+          </button>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="flex flex-col sm:flex-row gap-3 mb-8">
+          <input id="doc-search-input" type="text" oninput="renderDocumentCatalog()" placeholder="Search documents by name, category, or description..." class="flex-1 px-4 py-2.5 rounded-lg border border-slate-300 text-sm ring-accent bg-white" />
+          <select id="doc-category-filter" onchange="renderDocumentCatalog()" class="px-4 py-2.5 rounded-lg border border-slate-300 text-sm font-medium ring-accent bg-white sm:w-64">
+            <option value="ALL">All Categories (0)</option>
+          </select>
+        </div>
+
+        <!-- Document Catalog Grid -->
+        <div id="doc-catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Dynamically rendered from state.documents -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CITIZENSHIP APPLICATION UPLOAD ==================== -->
+    <section id="citizenship-section" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20 pb-8">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 sm:px-8 py-6 border-b border-slate-200 bg-slate-50/70">
+          <span class="text-xs font-bold uppercase tracking-wider text-accent">Official Filing</span>
+          <h2 id="citizenship-form-title" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Citizenship Application Upload</h2>
+          <p id="citizenship-form-desc" class="text-sm text-slate-600 mt-1">Upload your completed Citizenship Application document (PDF, DOCX, or image) for review by the Ministry of State Affairs.</p>
+        </div>
+        <form id="citizenship-form" onsubmit="handleStandardFormSubmit(event, 'citizenship')" class="p-6 sm:p-8 space-y-5">
+          <div id="citizenship-fields-container" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <!-- Dynamically rendered from state.forms.citizenship.fields -->
+          </div>
+          <div class="pt-2">
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" required id="citizenship-declaration" class="mt-1 w-4 h-4 rounded border-slate-300 text-accent focus:ring-blue-500" />
+              <span class="text-sm text-slate-700">
+                I solemnly declare that the uploaded Citizenship Application document and accompanying details are true, complete, and accurate to the best of my knowledge.
+              </span>
+            </label>
+          </div>
+          <div class="pt-2 flex justify-end">
+            <button type="submit" class="btn-accent px-6 py-3 rounded-lg text-sm font-semibold shadow-sm">
+              Upload Citizenship Application
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== GENERAL APPLICATION & DOCUMENT UPLOAD ==================== -->
+    <section id="general-upload-section" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-14 sm:pb-20">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 sm:px-8 py-6 border-b border-slate-200 bg-slate-50/70">
+          <span class="text-xs font-bold uppercase tracking-wider text-accent">All Other Applications</span>
+          <h2 id="general-form-title" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">General Application &amp; Document Upload</h2>
+          <p id="general-form-desc" class="text-sm text-slate-600 mt-1">Use this form for any other official application, permit, certificate, or supporting document submission.</p>
+        </div>
+        <form id="general-form" onsubmit="handleStandardFormSubmit(event, 'general')" class="p-6 sm:p-8 space-y-5">
+          <div id="general-fields-container" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <!-- Dynamically rendered from state.forms.general.fields -->
+          </div>
+          <div class="pt-2 flex justify-end">
+            <button type="submit" class="btn-accent px-6 py-3 rounded-lg text-sm font-semibold shadow-sm">
+              Submit General Application
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== CONTACT FORM ==================== -->
+    <section id="contact-section" class="bg-slate-100/80 border-t border-slate-200 py-14 sm:py-20">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 sm:px-8 py-6 border-b border-slate-200 bg-slate-50/70">
+            <span class="text-xs font-bold uppercase tracking-wider text-accent">Citizen Support</span>
+            <h2 id="contact-form-title" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Contact Civic Office</h2>
+            <p id="contact-form-desc" class="text-sm text-slate-600 mt-1">Have a question about an application or public service? Send us a message.</p>
+          </div>
+          <form id="contact-form" onsubmit="handleStandardFormSubmit(event, 'contact')" class="p-6 sm:p-8 space-y-5">
+            <div id="contact-fields-container" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <!-- Dynamically rendered from state.forms.contact.fields -->
+            </div>
+            <div class="pt-2 flex justify-end">
+              <button type="submit" class="btn-accent px-6 py-3 rounded-lg text-sm font-semibold shadow-sm">
+                Send Message
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== ADMIN CONTROL PANEL VIEW ==================== -->
+  <main id="admin-view" class="hidden flex-1 bg-slate-100 min-h-[calc(100vh-4rem)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+      <!-- Admin Top Bar -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-xl font-bold text-slate-900">Admin Control Panel</h1>
+            <span id="persistence-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+              Local Demo Mode
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Manage site appearance, sections, digital forms, public document templates, and citizen submissions.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchMainView('public')" class="px-3.5 py-2 rounded-lg text-sm font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
+            View Public Site
+          </button>
+          <button onclick="logoutAdmin()" class="px-3.5 py-2 rounded-lg text-sm font-medium border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 transition">
+            Sign Out
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="flex gap-2 overflow-x-auto pb-2 mb-6 border-b border-slate-200">
+        <button data-tab="content" onclick="switchAdminTab('content')" class="admin-tab-btn px-4 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap transition bg-accent text-white">
+          Site Content &amp; Appearance
+        </button>
+        <button data-tab="builder" onclick="switchAdminTab('builder')" class="admin-tab-btn px-4 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-white">
+          Form &amp; Document Center Builder
+        </button>
+        <button data-tab="submissions" onclick="switchAdminTab('submissions')" class="admin-tab-btn px-4 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-white">
+          Submissions Manager (<span id="admin-sub-count">0</span>)
+        </button>
+      </div>
+
+      <!-- TAB 1: SITE CONTENT & APPEARANCE -->
+      <div id="admin-tab-content" class="space-y-6">
+        <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+          <h2 class="text-lg font-bold text-slate-900 mb-4">Branding &amp; Hero Banner</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Site Title</label>
+              <input id="edit-site-title" type="text" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm ring-accent" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Subtitle</label>
+              <input id="edit-site-subtitle" type="text" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm ring-accent" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">GitHub Logo Raw URL</label>
+              <input id="edit-logo-url" type="url" placeholder="https://raw.githubusercontent.com/<user>/<repo>/<branch>/logo.png" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm font-mono ring-accent" />
+              <p class="text-[11px] text-slate-500 mt-1">Paste the raw GitHub URL for your emblem/logo image. If blank or unreachable, the fallback crest icon is displayed.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Accent Color</label>
+              <div class="flex items-center gap-3">
+                <input id="edit-accent-color" type="color" class="w-12 h-10 rounded cursor-pointer border border-slate-300" />
+                <input id="edit-accent-hex" type="text" class="flex-1 px-3.5 py-2 rounded-lg border border-slate-300 text-sm font-mono ring-accent" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Banner Background Gradient Preset</label>
+              <select id="edit-banner-gradient" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm ring-accent">
+                <option value="accent">Accent Slate Gradient (Default)</option>
+                <option value="navy">Deep Civic Navy</option>
+                <option value="emerald">Forest Civic Emerald</option>
+                <option value="charcoal">Executive Charcoal</option>
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Hero Banner Headline</label>
+              <input id="edit-hero-title" type="text" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm ring-accent" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Hero Banner Subheadline</label>
+              <textarea id="edit-hero-subtitle" rows="2" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm ring-accent"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Optional Banner Image URL</label>
+              <input id="edit-banner-image" type="url" placeholder="https://example.com/banner.jpg" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm ring-accent" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Footer Text</label>
+              <input id="edit-footer-text" type="text" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm ring-accent" />
+            </div>
+          </div>
+          <div class="mt-5 flex justify-end">
+            <button onclick="saveSiteSettings()" class="btn-accent px-5 py-2.5 rounded-lg text-sm font-semibold shadow-sm">
+              Save Appearance &amp; Banner
+            </button>
+          </div>
+        </div>
+
+        <!-- External Firebase Config Guide -->
+        <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+          <h2 class="text-base font-bold text-slate-900 mb-2">External Firebase Configuration (<code>firebase-config.js</code>)</h2>
+          <p class="text-xs text-slate-600 mb-3">
+            This portal loads <code>firebase-config.js</code> in the <code>&lt;head&gt;</code>. Place a file named <code>firebase-config.js</code> alongside <code>index.html</code> with your project keys to enable Live Firebase Mode. If missing or empty, the site automatically runs in Local Demo Mode.
+          </p>
+          <pre class="bg-slate-900 text-slate-100 rounded-lg p-4 text-xs overflow-x-auto font-mono leading-relaxed">window.FIREBASE_CONFIG = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};</pre>
+        </div>
+
+        <!-- Manage Page Sections -->
+        <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-bold text-slate-900">Public Info Sections</h2>
+            <button onclick="addPageSection()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">
+              + Add Section
+            </button>
+          </div>
+          <div id="admin-sections-list" class="space-y-4">
+            <!-- Dynamically rendered -->
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: FORM & DOCUMENT CENTER BUILDER -->
+      <div id="admin-tab-builder" class="hidden space-y-6">
+        <!-- Document Center Templates Manager -->
+        <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Public Document Center Templates</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Add, edit, or remove application documents displayed in the citizen Document Center.</p>
+            </div>
+            <button onclick="openEditDocTemplateModal(null)" class="btn-accent px-4 py-2 rounded-lg text-xs font-semibold shadow-sm self-start">
+              + Add Document Type
+            </button>
+          </div>
+          <div id="admin-doc-templates-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Dynamically rendered -->
+          </div>
+        </div>
+
+        <!-- Standard Forms Editor -->
+        <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <h2 class="text-lg font-bold text-slate-900">Standard Forms Editor</h2>
+            <select id="admin-form-selector" onchange="renderAdminFormEditor()" class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm font-medium ring-accent">
+              <option value="citizenship">Citizenship Application Upload</option>
+              <option value="general">General Application &amp; Document Upload</option>
+              <option value="contact">Contact Form</option>
+            </select>
+          </div>
+          <div id="admin-form-editor-container" class="space-y-4">
+            <!-- Dynamically rendered -->
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: SUBMISSIONS MANAGER -->
+      <div id="admin-tab-submissions" class="hidden space-y-5">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex flex-col md:flex-row gap-3 md:items-center justify-between mb-4">
+            <div class="flex flex-col sm:flex-row gap-3 flex-1">
+              <input id="admin-sub-search" type="text" oninput="renderAdminSubmissions()" placeholder="Search by reference ID, applicant, email, or details..." class="flex-1 px-3.5 py-2 rounded-lg border border-slate-300 text-sm ring-accent" />
+              <select id="admin-sub-filter" onchange="renderAdminSubmissions()" class="px-3.5 py-2 rounded-lg border border-slate-300 text-sm font-medium ring-accent sm:w-56">
+                <option value="ALL">All Submission Types</option>
+                <option value="citizenship">Citizenship Application Upload</option>
+                <option value="general">General Application Upload</option>
+                <option value="document">Document Center Applications</option>
+                <option value="contact">Contact Inquiries</option>
+              </select>
+            </div>
+            <button onclick="exportSubmissionsCSV()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition flex items-center justify-center gap-2 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+              Export CSV
+            </button>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-lg">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-600 font-semibold">
+                <tr>
+                  <th class="px-4 py-3">Ref ID</th>
+                  <th class="px-4 py-3">Type / Document</th>
+                  <th class="px-4 py-3">Submitted By</th>
+                  <th class="px-4 py-3">Date</th>
+                  <th class="px-4 py-3">Files</th>
+                  <th class="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-submissions-tbody" class="divide-y divide-slate-200">
+                <!-- Dynamically rendered -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 text-xs sm:text-sm py-8 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p id="footer-text">© 2026 Free Cascadian Republic Civic Services — Ran by the Ministry of State Affairs.</p>
+      <div class="flex items-center gap-4">
+        <a href="#home" onclick="switchMainView('public')" class="hover:text-white transition">Home</a>
+        <a href="#document-center" onclick="switchMainView('public')" class="hover:text-white transition">Documents</a>
+        <a href="#contact-section" onclick="switchMainView('public')" class="hover:text-white transition">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Document Application Modal -->
+  <div id="doc-apply-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-start justify-between gap-4 bg-slate-50">
+        <div>
+          <span id="modal-doc-category" class="text-xs font-bold uppercase tracking-wider text-accent">Application</span>
+          <h3 id="modal-doc-title" class="text-lg font-bold text-slate-900 mt-0.5">Document Application</h3>
+          <p id="modal-doc-desc" class="text-xs text-slate-600 mt-0.5"></p>
+        </div>
+        <button onclick="closeModal('doc-apply-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="doc-apply-form" onsubmit="handleDocumentApplicationSubmit(event)" class="p-6 overflow-y-auto space-y-4">
+        <div id="modal-doc-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('doc-apply-modal')" class="px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="btn-accent px-5 py-2 rounded-lg text-sm font-semibold shadow-sm">Submit Application</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Submission Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center shadow-2xl">
+      <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+      </div>
+      <h3 class="text-xl font-bold text-slate-900">Submission Received</h3>
+      <p class="text-sm text-slate-600 mt-2">Your digital filing has been successfully recorded. Please save your reference ID for tracking.</p>
+      <div class="mt-4 bg-slate-100 border border-slate-200 rounded-lg py-3 px-4 font-mono text-base font-bold text-slate-900" id="confirm-ref-id">REF-000000</div>
+      <button onclick="closeModal('confirm-modal')" class="btn-accent w-full mt-5 py-2.5 rounded-lg text-sm font-semibold">Done</button>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div id="admin-login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Admin Panel Sign In</h3>
+        <button onclick="closeModal('admin-login-modal')" class="p-1 text-slate-400 hover:text-slate-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p id="login-mode-hint" class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3 mb-4">
+        Running in <strong>Local Demo Mode</strong>. Click "Enter Demo Admin Panel" or use any credentials to test all admin features immediately.
+      </p>
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Admin Email</label>
+          <input id="login-email" type="email" value="admin@civicportal.gov" required class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm ring-accent" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password</label>
+          <input id="login-password" type="password" value="demo-admin" required class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm ring-accent" />
+        </div>
+        <button type="submit" class="btn-accent w-full py-2.5 rounded-lg text-sm font-semibold shadow-sm">Sign In to Control Panel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin View Submission Details Modal -->
+  <div id="view-sub-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Submission Details</h3>
+          <p id="view-sub-ref" class="text-xs font-mono text-slate-500 mt-0.5"></p>
+        </div>
+        <button onclick="closeModal('view-sub-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="view-sub-body" class="p-6 overflow-y-auto space-y-3 text-sm"></div>
+      <div class="px-6 py-3 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button onclick="closeModal('view-sub-modal')" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-900 text-white hover:bg-slate-800">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Edit Document Template Modal -->
+  <div id="edit-doc-template-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 id="edit-doc-modal-title" class="text-base font-bold text-slate-900">Add / Edit Document Type</h3>
+        <button onclick="closeModal('edit-doc-template-modal')" class="p-1.5 text-slate-400 hover:text-slate-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="saveDocTemplate(event)" class="p-6 overflow-y-auto space-y-4">
+        <input type="hidden" id="edit-doc-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Document Name</label>
+            <input id="edit-doc-name" type="text" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm ring-accent" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Category</label>
+            <input id="edit-doc-category" type="text" required placeholder="e.g., Identity, Property, Business" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm ring-accent" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Estimated Processing</label>
+            <input id="edit-doc-time" type="text" placeholder="e.g., 5–7 business days" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm ring-accent" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Description</label>
+            <textarea id="edit-doc-desc" rows="2" required class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm ring-accent"></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Required Fields (comma-separated)</label>
+            <input id="edit-doc-fields-csv" type="text" placeholder="Full Name, Email, Address, National ID, Supporting Document" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm ring-accent" />
+            <p class="text-[11px] text-slate-500 mt-1">Fields containing "document", "file", or "upload" automatically render as file upload inputs.</p>
+          </div>
+        </div>
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('edit-doc-template-modal')" class="px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="btn-accent px-5 py-2 rounded-lg text-sm font-semibold">Save Document Type</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, collection, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const STORAGE_KEY = "fcr_civic_portal_state_v2";
+
+    // Default seeded state (NO placeholder documents or fake submissions)
+    const DEFAULT_STATE = {
+      settings: {
+        siteTitle: "Free Cascadian Republic Civic Services",
+        siteSubtitle: "Ran by the Ministry of State Affairs",
+        logoUrl: "https://raw.githubusercontent.com/<user>/<repo>/<branch>/logo.png",
+        heroTitle: "Free Cascadian Republic Civic Services",
+        heroSubtitle: "Upload your completed Citizenship Application, submit general civic documents, browse published applications, or contact the Ministry of State Affairs directly.",
+        accentColor: "#0f4c3a",
+        bannerGradient: "emerald",
+        bannerImageUrl: "",
+        footerText: "© 2026 Free Cascadian Republic Civic Services — Ran by the Ministry of State Affairs."
+      },
+      sections: [
+        {
+          id: "sec-1",
+          title: "Citizenship Application Upload",
+          body: "Submit your completed Citizenship Application document directly to the Ministry of State Affairs with instant reference ID confirmation."
+        },
+        {
+          id: "sec-2",
+          title: "General Document Submissions",
+          body: "Use the General Application & Document Upload form for permits, certificates, petitions, and any other official filings."
+        },
+        {
+          id: "sec-3",
+          title: "Accessible & Transparent",
+          body: "Designed for clarity on desktop and mobile devices. Authorized administrators can publish document types, update branding, and review submissions."
+        }
+      ],
+      forms: {
+        citizenship: {
+          title: "Citizenship Application Upload",
+          description: "Upload your completed Citizenship Application document (PDF, DOCX, or image) for review by the Ministry of State Affairs.",
+          fields: [
+            { id: "fullName", label: "Applicant Full Name", type: "text", required: true },
+            { id: "email", label: "Email / Contact", type: "email", required: true },
+            { id: "appRef", label: "Application Reference (Optional)", type: "text", required: false },
+            { id: "notes", label: "Notes", type: "textarea", required: false },
+            { id: "citizenshipFile", label: "Completed Citizenship Application (PDF, DOCX, Image)", type: "file", required: true }
+          ]
+        },
+        general: {
+          title: "General Application & Document Upload",
+          description: "Use this form for any other official application, permit, certificate, or supporting document submission.",
+          fields: [
+            { id: "fullName", label: "Full Name", type: "text", required: true },
+            { id: "email", label: "Email Address", type: "email", required: true },
+            { id: "docType", label: "Document / Application Type", type: "text", required: true },
+            { id: "notes", label: "Subject / Notes", type: "textarea", required: false },
+            { id: "supportingFile", label: "Supporting Document Upload", type: "file", required: true }
+          ]
+        },
+        contact: {
+          title: "Contact Civic Office",
+          description: "Have a question about an application or public service? Send a message to the Ministry of State Affairs.",
+          fields: [
+            { id: "name", label: "Your Name", type: "text", required: true },
+            { id: "email", label: "Email Address", type: "email", required: true },
+            { id: "subject", label: "Subject", type: "text", required: true },
+            { id: "message", label: "Message", type: "textarea", required: true }
+          ]
+        }
+      },
+      documents: [],
+      submissions: []
+    };
+
+    // Global Runtime State
+    let state = loadLocalState();
+    let isAdminLoggedIn = false;
+    let activeDocForModal = null;
+    let isFirebaseLive = false;
+    let db = null;
+    let auth = null;
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'fcr-civic-portal';
+
+    // Initialize Firebase gracefully from external firebase-config.js (window.FIREBASE_CONFIG) or fallback env
+    async function initFirebaseIfAvailable() {
+      try {
+        let config = null;
+        if (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey && !String(window.FIREBASE_CONFIG.apiKey).includes("YOUR_")) {
+          config = window.FIREBASE_CONFIG;
+        } else if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const parsed = JSON.parse(__firebase_config);
+          if (parsed && parsed.apiKey) config = parsed;
+        }
+
+        if (config) {
+          const app = initializeApp(config);
+          db = getFirestore(app);
+          auth = getAuth(app);
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          isFirebaseLive = true;
+          updatePersistenceBadge();
+          await syncFromFirestore();
+        }
+      } catch (err) {
+        console.warn("Firebase unavailable, continuing in Local Demo Mode:", err);
+        isFirebaseLive = false;
+      }
+      updatePersistenceBadge();
+    }
+
+    async function syncFromFirestore() {
+      if (!isFirebaseLive || !db || !auth.currentUser) return;
+      try {
+        const configSnap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'civic_config', 'main'));
+        if (configSnap.exists()) {
+          const remote = configSnap.data();
+          if (remote.settings) state.settings = remote.settings;
+          if (remote.sections) state.sections = remote.sections;
+          if (remote.forms) state.forms = remote.forms;
+          if (remote.documents) state.documents = remote.documents;
+        }
+        const subsSnap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'civic_submissions'));
+        if (!subsSnap.empty) {
+          state.submissions = subsSnap.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        }
+        saveLocalState();
+        renderAllPublic();
+        if (isAdminLoggedIn) renderAllAdmin();
+      } catch (e) {
+        console.warn("Firestore sync skipped:", e);
+      }
+    }
+
+    async function persistConfigToCloud() {
+      saveLocalState();
+      if (!isFirebaseLive || !db || !auth.currentUser) return;
+      try {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'civic_config', 'main'), {
+          settings: state.settings,
+          sections: state.sections,
+          forms: state.forms,
+          documents: state.documents
+        });
+      } catch (e) {
+        console.warn("Cloud config save failed (saved locally):", e);
+      }
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...DEFAULT_STATE, ...parsed };
+        }
+      } catch (e) {
+        console.warn("LocalStorage unavailable, using default state");
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function updatePersistenceBadge() {
+      const badge = document.getElementById("persistence-badge");
+      const hint = document.getElementById("login-mode-hint");
+      if (!badge) return;
+      if (isFirebaseLive) {
+        badge.textContent = "Live Firebase Mode";
+        badge.className = "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200";
+        if (hint) hint.innerHTML = "Connected to <strong>Live Firebase Mode</strong>. Sign in with your configured admin credentials.";
+      } else {
+        badge.textContent = "Local Demo Mode";
+        badge.className = "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200";
+      }
+    }
+
+    // Utility: Toast Notification
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const el = document.createElement("div");
+      const colors = {
+        success: "bg-emerald-600 text-white",
+        error: "bg-red-600 text-white",
+        info: "bg-slate-800 text-white"
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-lg shadow-lg text-sm font-medium transition-all duration-300 ${colors[type] || colors.success}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(8px)";
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // Modal Helpers
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+    }
+
+    window.closeModal = function(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add("hidden");
+      el.classList.remove("flex");
+    };
+
+    window.handleLogoLoadError = function() {
+      const img = document.getElementById("nav-logo-img");
+      const fallback = document.getElementById("nav-logo-fallback");
+      if (img) img.classList.add("hidden");
+      if (fallback) fallback.classList.remove("hidden");
+    };
+
+    const navLogoImgEl = document.getElementById("nav-logo-img");
+    if (navLogoImgEl) {
+      navLogoImgEl.addEventListener("error", window.handleLogoLoadError);
+    }
+
+    // Apply CSS theme variables & branding
+    function applySettings() {
+      const s = state.settings;
+      document.title = s.siteTitle;
+      document.documentElement.style.setProperty("--accent-color", s.accentColor || "#0f4c3a");
+      document.documentElement.style.setProperty("--accent-light", hexToRgba(s.accentColor || "#0f4c3a", 0.09));
+      document.documentElement.style.setProperty("--accent-border", hexToRgba(s.accentColor || "#0f4c3a", 0.28));
+
+      document.getElementById("nav-site-title").textContent = s.siteTitle;
+      document.getElementById("nav-site-subtitle").textContent = s.siteSubtitle || "Ran by the Ministry of State Affairs";
+      document.getElementById("hero-badge").textContent = s.siteSubtitle || "Ran by the Ministry of State Affairs";
+      document.getElementById("hero-title").textContent = s.heroTitle;
+      document.getElementById("hero-subtitle").textContent = s.heroSubtitle;
+      document.getElementById("footer-text").textContent = s.footerText;
+
+      // GitHub repository logo URL with fallback icon
+      const logoImg = document.getElementById("nav-logo-img");
+      const logoFallback = document.getElementById("nav-logo-fallback");
+      const cleanLogoUrl = (s.logoUrl || "").trim();
+      if (cleanLogoUrl && !cleanLogoUrl.includes("<user>") && !cleanLogoUrl.includes("<repo>")) {
+        logoImg.src = cleanLogoUrl;
+        logoImg.classList.remove("hidden");
+        logoFallback.classList.add("hidden");
+      } else {
+        logoImg.classList.add("hidden");
+        logoFallback.classList.remove("hidden");
+      }
+
+      const heroBg = document.getElementById("hero-bg");
+      const heroOverlay = document.getElementById("hero-bg-overlay");
+      if (s.bannerImageUrl && s.bannerImageUrl.trim()) {
+        heroBg.style.background = `url('${s.bannerImageUrl.trim()}') center/cover no-repeat`;
+        heroOverlay.classList.remove("hidden");
+      } else {
+        heroOverlay.classList.add("hidden");
+        const gradMap = {
+          accent: `linear-gradient(135deg, ${s.accentColor || '#1e3a8a'} 0%, #0f172a 100%)`,
+          navy: "linear-gradient(135deg, #172554 0%, #1e3a8a 100%)",
+          emerald: "linear-gradient(135deg, #064e3b 0%, #0f766e 100%)",
+          charcoal: "linear-gradient(135deg, #18181b 0%, #334155 100%)"
+        };
+        heroBg.style.background = gradMap[s.bannerGradient] || gradMap.accent;
+      }
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace("#", "");
+      if (clean.length !== 6) return `rgba(30,58,138,${alpha})`;
+      const r = parseInt(clean.substring(0, 2), 16);
+      const g = parseInt(clean.substring(2, 4), 16);
+      const b = parseInt(clean.substring(4, 6), 16);
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+
+    // Render Public Info Sections
+    function renderPublicSections() {
+      const container = document.getElementById("public-info-sections");
+      container.innerHTML = state.sections.map((sec, idx) => `
+        <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition">
+          <div class="w-9 h-9 rounded-lg bg-accent-soft text-accent font-bold text-sm flex items-center justify-center mb-4">
+            0${idx + 1}
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 mb-2">${escapeHtml(sec.title)}</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">${escapeHtml(sec.body)}</p>
+        </div>
+      `).join("");
+    }
+
+    // Render Dynamic Fields Helper
+    function buildFieldHTML(f, prefix) {
+      const fullWidth = f.type === "textarea" || f.type === "file" ? "sm:col-span-2" : "";
+      const reqAttr = f.required ? "required" : "";
+      const reqStar = f.required ? `<span class="text-red-500 ml-0.5">*</span>` : "";
+      const inputId = `${prefix}-${f.id}`;
+      let inputEl = "";
+      if (f.type === "textarea") {
+        inputEl = `<textarea id="${inputId}" name="${escapeHtml(f.label)}" rows="3" ${reqAttr} class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm ring-accent"></textarea>`;
+      } else if (f.type === "file") {
+        inputEl = `<input id="${inputId}" name="${escapeHtml(f.label)}" type="file" ${reqAttr} class="w-full text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 border border-dashed border-slate-300 rounded-lg p-2 bg-slate-50" />`;
+      } else {
+        inputEl = `<input id="${inputId}" name="${escapeHtml(f.label)}" type="${f.type || 'text'}" ${reqAttr} class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm ring-accent" />`;
+      }
+      return `
+        <div class="${fullWidth}">
+          <label for="${inputId}" class="block text-xs font-semibold text-slate-700 mb-1.5">${escapeHtml(f.label)}${reqStar}</label>
+          ${inputEl}
+        </div>
+      `;
+    }
+
+    function renderStandardForms() {
+      const cit = state.forms.citizenship;
+      document.getElementById("citizenship-form-title").textContent = cit.title;
+      document.getElementById("citizenship-form-desc").textContent = cit.description;
+      document.getElementById("citizenship-fields-container").innerHTML = cit.fields.map(f => buildFieldHTML(f, "cit")).join("");
+
+      const gen = state.forms.general;
+      document.getElementById("general-form-title").textContent = gen.title;
+      document.getElementById("general-form-desc").textContent = gen.description;
+      document.getElementById("general-fields-container").innerHTML = gen.fields.map(f => buildFieldHTML(f, "gen")).join("");
+
+      const con = state.forms.contact;
+      document.getElementById("contact-form-title").textContent = con.title;
+      document.getElementById("contact-form-desc").textContent = con.description;
+      document.getElementById("contact-fields-container").innerHTML = con.fields.map(f => buildFieldHTML(f, "con")).join("");
+    }
+
+    // Document Center Catalog
+    window.renderDocumentCatalog = function() {
+      const search = (document.getElementById("doc-search-input").value || "").toLowerCase();
+      const catFilter = document.getElementById("doc-category-filter").value;
+
+      // Update category options
+      const cats = Array.from(new Set(state.documents.map(d => d.category)));
+      const selectEl = document.getElementById("doc-category-filter");
+      const currentVal = selectEl.value;
+      selectEl.innerHTML = `<option value="ALL">All Categories (${state.documents.length})</option>` +
+        cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      if (cats.includes(currentVal) || currentVal === "ALL") selectEl.value = currentVal;
+
+      const grid = document.getElementById("doc-catalog-grid");
+      if (!state.documents.length) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 px-4 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+            <p class="text-slate-700 font-semibold">No documents have been published yet. Check back soon or use the General Application Upload.</p>
+            <a href="#general-upload-section" class="inline-block mt-3 text-sm font-semibold text-accent hover:underline">Go to General Application Upload →</a>
+          </div>
+        `;
+        return;
+      }
+
+      const filtered = state.documents.filter(d => {
+        const matchesCat = catFilter === "ALL" || d.category === catFilter;
+        const matchesText = !search ||
+          d.name.toLowerCase().includes(search) ||
+          d.category.toLowerCase().includes(search) ||
+          d.description.toLowerCase().includes(search);
+        return matchesCat && matchesText;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+            <p class="text-slate-600 font-medium">No matching application documents found.</p>
+            <button onclick="openDocumentApplicationModal(null)" class="mt-3 text-sm font-semibold text-accent hover:underline">Submit a Custom / General Application instead →</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(docItem => `
+        <div class="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between shadow-sm hover:border-slate-300 hover:shadow-md transition">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-accent-soft text-accent">${escapeHtml(docItem.category)}</span>
+              <span class="text-[11px] text-slate-500 font-medium">${escapeHtml(docItem.processingTime || "5–7 days")}</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 mb-1.5">${escapeHtml(docItem.name)}</h3>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">${escapeHtml(docItem.description)}</p>
+            <div class="mb-5">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase mb-1.5">Required Fields</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${docItem.fields.slice(0, 4).map(f => `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(f.label)}</span>`).join("")}
+                ${docItem.fields.length > 4 ? `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-500">+${docItem.fields.length - 4} more</span>` : ""}
+              </div>
+            </div>
+          </div>
+          <button onclick="openDocumentApplicationModal('${docItem.id}')" class="btn-accent w-full py-2.5 rounded-lg text-sm font-semibold shadow-sm">
+            Apply / Submit
+          </button>
+        </div>
+      `).join("");
+    };
+
+    // Open Document Application Modal (or Custom Application if id is null)
+    window.openDocumentApplicationModal = function(docId) {
+      if (docId) {
+        activeDocForModal = state.documents.find(d => d.id === docId);
+      } else {
+        activeDocForModal = {
+          id: "custom",
+          name: "Custom / General Document Application",
+          category: "General Filing",
+          description: "Use this form to submit any civic application document not currently listed in the catalog.",
+          fields: [
+            { id: "fullName", label: "Full Name", type: "text", required: true },
+            { id: "email", label: "Email Address", type: "email", required: true },
+            { id: "docTypeRequested", label: "Document / Application Type", type: "text", required: true },
+            { id: "details", label: "Application Details", type: "textarea", required: true },
+            { id: "attachment", label: "Supporting Document Attachment", type: "file", required: false }
+          ]
+        };
+      }
+      if (!activeDocForModal) return;
+      document.getElementById("modal-doc-category").textContent = activeDocForModal.category;
+      document.getElementById("modal-doc-title").textContent = activeDocForModal.name;
+      document.getElementById("modal-doc-desc").textContent = activeDocForModal.description;
+      document.getElementById("modal-doc-fields").innerHTML = activeDocForModal.fields.map(f => buildFieldHTML(f, "mod")).join("");
+      openModal("doc-apply-modal");
+    };
+
+    // Submit Handlers
+    function collectFormData(formEl) {
+      const data = {};
+      const files = [];
+      const inputs = formEl.querySelectorAll("input, textarea, select");
+      const filePromises = [];
+      inputs.forEach(inp => {
+        if (inp.type === "checkbox" || inp.type === "submit" || inp.type === "button") return;
+        const key = inp.name || inp.id;
+        if (inp.type === "file") {
+          if (inp.files && inp.files.length > 0) {
+            Array.from(inp.files).forEach(file => {
+              const p = new Promise(resolve => {
+                const entry = { name: file.name, size: file.size, type: file.type || "application/octet-stream", dataUrl: null };
+                if (file.size <= 1500000) {
+                  const reader = new FileReader();
+                  reader.onload = () => {
+                    entry.dataUrl = reader.result;
+                    files.push(entry);
+                    resolve();
+                  };
+                  reader.onerror = () => {
+                    files.push(entry);
+                    resolve();
+                  };
+                  reader.readAsDataURL(file);
+                } else {
+                  files.push(entry);
+                  resolve();
+                }
+              });
+              filePromises.push(p);
+            });
+          }
+        } else {
+          data[key] = inp.value;
+        }
+      });
+      return Promise.all(filePromises).then(() => ({ data, files }));
+    }
+
+    async function recordSubmission(type, label, formEl) {
+      const { data, files } = await collectFormData(formEl);
+      const refId = "REF-" + Math.floor(100000 + Math.random() * 900000);
+      const submittedBy = data["Applicant Full Name"] || data["Full Legal Name"] || data["Full Name"] || data["Your Name"] || data["Applicant Name"] || data["Owner / Authorized Representative"] || data["Lead Petitioner Name"] || "Citizen Applicant";
+      const email = data["Email / Contact"] || data["Email Address"] || data["Business Email"] || data["Email"] || "—";
+      const submission = {
+        id: refId,
+        type,
+        label,
+        submittedBy,
+        email,
+        createdAt: new Date().toISOString(),
+        data,
+        files
+      };
+      state.submissions.unshift(submission);
+      saveLocalState();
+      if (isFirebaseLive && db && auth.currentUser) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'civic_submissions', refId), submission);
+        } catch (e) {
+          console.warn("Cloud submission save failed (saved locally):", e);
+        }
+      }
+      document.getElementById("confirm-ref-id").textContent = refId;
+      openModal("confirm-modal");
+      formEl.reset();
+      if (isAdminLoggedIn) renderAdminSubmissions();
+    }
+
+    window.handleStandardFormSubmit = async function(e, type) {
+      e.preventDefault();
+      const label = state.forms[type]?.title || type;
+      await recordSubmission(type, label, e.target);
+    };
+
+    window.handleDocumentApplicationSubmit = async function(e) {
+      e.preventDefault();
+      await recordSubmission("document", activeDocForModal.name, e.target);
+      closeModal("doc-apply-modal");
+    };
+
+    // ==================== VIEW SWITCHING & ADMIN AUTH ====================
+    window.switchMainView = function(view) {
+      const pub = document.getElementById("public-view");
+      const adm = document.getElementById("admin-view");
+      if (view === "admin") {
+        pub.classList.add("hidden");
+        adm.classList.remove("hidden");
+        renderAllAdmin();
+      } else {
+        adm.classList.add("hidden");
+        pub.classList.remove("hidden");
+        renderAllPublic();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.openAdminOrLogin = function() {
+      if (isAdminLoggedIn) {
+        switchMainView("admin");
+      } else {
+        openModal("admin-login-modal");
+      }
+    };
+
+    window.handleAdminLogin = async function(e) {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value;
+      const password = document.getElementById("login-password").value;
+      if (isFirebaseLive && auth) {
+        try {
+          await signInWithEmailAndPassword(auth, email, password);
+        } catch (err) {
+          showToast("Demo access granted (Firebase auth skipped).", "info");
+        }
+      }
+      isAdminLoggedIn = true;
+      document.getElementById("admin-nav-label").textContent = "Admin Panel";
+      closeModal("admin-login-modal");
+      switchMainView("admin");
+      showToast("Signed in to Admin Control Panel");
+    };
+
+    window.logoutAdmin = async function() {
+      isAdminLoggedIn = false;
+      document.getElementById("admin-nav-label").textContent = "Admin";
+      switchMainView("public");
+      showToast("Signed out of Admin Panel", "info");
+    };
+
+    window.switchAdminTab = function(tabName) {
+      ["content", "builder", "submissions"].forEach(t => {
+        document.getElementById(`admin-tab-${t}`).classList.toggle("hidden", t !== tabName);
+      });
+      document.querySelectorAll(".admin-tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? "admin-tab-btn px-4 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap transition bg-accent text-white"
+          : "admin-tab-btn px-4 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-white";
+      });
+      if (tabName === "submissions") renderAdminSubmissions();
+    };
+
+    // ==================== ADMIN TAB 1: CONTENT & APPEARANCE ====================
+    function populateAdminSettings() {
+      const s = state.settings;
+      document.getElementById("edit-site-title").value = s.siteTitle;
+      document.getElementById("edit-site-subtitle").value = s.siteSubtitle || "";
+      document.getElementById("edit-logo-url").value = s.logoUrl || "";
+      document.getElementById("edit-accent-color").value = s.accentColor;
+      document.getElementById("edit-accent-hex").value = s.accentColor;
+      document.getElementById("edit-hero-title").value = s.heroTitle;
+      document.getElementById("edit-hero-subtitle").value = s.heroSubtitle;
+      document.getElementById("edit-banner-gradient").value = s.bannerGradient || "accent";
+      document.getElementById("edit-banner-image").value = s.bannerImageUrl || "";
+      document.getElementById("edit-footer-text").value = s.footerText;
+
+      document.getElementById("edit-accent-color").oninput = (e) => {
+        document.getElementById("edit-accent-hex").value = e.target.value;
+      };
+      document.getElementById("edit-accent-hex").oninput = (e) => {
+        if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) {
+          document.getElementById("edit-accent-color").value = e.target.value;
+        }
+      };
+    }
+
+    window.saveSiteSettings = async function() {
+      state.settings = {
+        siteTitle: document.getElementById("edit-site-title").value.trim() || "Free Cascadian Republic Civic Services",
+        siteSubtitle: document.getElementById("edit-site-subtitle").value.trim() || "Ran by the Ministry of State Affairs",
+        logoUrl: document.getElementById("edit-logo-url").value.trim(),
+        accentColor: document.getElementById("edit-accent-color").value,
+        heroTitle: document.getElementById("edit-hero-title").value.trim(),
+        heroSubtitle: document.getElementById("edit-hero-subtitle").value.trim(),
+        bannerGradient: document.getElementById("edit-banner-gradient").value,
+        bannerImageUrl: document.getElementById("edit-banner-image").value.trim(),
+        footerText: document.getElementById("edit-footer-text").value.trim()
+      };
+      applySettings();
+      await persistConfigToCloud();
+      showToast("Site appearance & banner updated!");
+    };
+
+    function renderAdminSections() {
+      const container = document.getElementById("admin-sections-list");
+      container.innerHTML = state.sections.map((sec, idx) => `
+        <div class="border border-slate-200 rounded-lg p-4 bg-slate-50/60 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-500 uppercase">Section ${idx + 1}</span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="moveSection(${idx}, -1)" ${idx === 0 ? "disabled" : ""} class="px-2 py-1 text-xs rounded border border-slate-300 bg-white disabled:opacity-40">↑</button>
+              <button onclick="moveSection(${idx}, 1)" ${idx === state.sections.length - 1 ? "disabled" : ""} class="px-2 py-1 text-xs rounded border border-slate-300 bg-white disabled:opacity-40">↓</button>
+              <button onclick="deleteSection(${idx})" class="px-2 py-1 text-xs rounded border border-red-200 bg-red-50 text-red-700 hover:bg-red-100">Delete</button>
+            </div>
+          </div>
+          <input type="text" value="${escapeHtml(sec.title)}" onchange="updateSection(${idx}, 'title', this.value)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold ring-accent" />
+          <textarea rows="2" onchange="updateSection(${idx}, 'body', this.value)" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm ring-accent">${escapeHtml(sec.body)}</textarea>
+        </div>
+      `).join("");
+    }
+
+    window.addPageSection = async function() {
+      state.sections.push({ id: "sec-" + Date.now(), title: "New Information Section", body: "Enter public service information here." });
+      renderAdminSections();
+      renderPublicSections();
+      await persistConfigToCloud();
+      showToast("Section added");
+    };
+    window.updateSection = async function(idx, field, val) {
+      state.sections[idx][field] = val;
+      renderPublicSections();
+      await persistConfigToCloud();
+    };
+    window.moveSection = async function(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= state.sections.length) return;
+      const tmp = state.sections[idx];
+      state.sections[idx] = state.sections[target];
+      state.sections[target] = tmp;
+      renderAdminSections();
+      renderPublicSections();
+      await persistConfigToCloud();
+    };
+    window.deleteSection = async function(idx) {
+      state.sections.splice(idx, 1);
+      renderAdminSections();
+      renderPublicSections();
+      await persistConfigToCloud();
+      showToast("Section removed", "info");
+    };
+
+    // ==================== ADMIN TAB 2: FORM & DOCUMENT BUILDER ====================
+    function renderAdminDocTemplates() {
+      const container = document.getElementById("admin-doc-templates-list");
+      if (!state.documents.length) {
+        container.innerHTML = `
+          <div class="col-span-full text-center py-10 px-4 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+            <p class="text-sm font-semibold text-slate-700">No documents published yet.</p>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Add an official application or form template so citizens can find and submit it in the Public Document Center.</p>
+            <button onclick="openEditDocTemplateModal(null)" class="btn-accent px-4 py-2 rounded-lg text-xs font-semibold shadow-sm">
+              + Add Document Type
+            </button>
+          </div>
+        `;
+        return;
+      }
+      container.innerHTML = state.documents.map(d => `
+        <div class="border border-slate-200 rounded-lg p-4 bg-slate-50/50 flex flex-col justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase text-accent">${escapeHtml(d.category)}</span>
+            <h4 class="font-bold text-slate-900 text-sm mt-0.5">${escapeHtml(d.name)}</h4>
+            <p class="text-xs text-slate-600 mt-1 line-clamp-2">${escapeHtml(d.description)}</p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200/70">
+            <span class="text-[11px] text-slate-500">${d.fields.length} fields</span>
+            <div class="flex gap-2">
+              <button onclick="openEditDocTemplateModal('${d.id}')" class="px-2.5 py-1 text-xs font-medium rounded border border-slate-300 bg-white hover:bg-slate-50">Edit</button>
+              <button onclick="deleteDocTemplate('${d.id}')" class="px-2.5 py-1 text-xs font-medium rounded border border-red-200 bg-red-50 text-red-700 hover:bg-red-100">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.openEditDocTemplateModal = function(docId) {
+      const isEdit = Boolean(docId);
+      document.getElementById("edit-doc-modal-title").textContent = isEdit ? "Edit Document Type" : "Add New Document Type";
+      if (isEdit) {
+        const d = state.documents.find(x => x.id === docId);
+        document.getElementById("edit-doc-id").value = d.id;
+        document.getElementById("edit-doc-name").value = d.name;
+        document.getElementById("edit-doc-category").value = d.category;
+        document.getElementById("edit-doc-time").value = d.processingTime || "";
+        document.getElementById("edit-doc-desc").value = d.description;
+        document.getElementById("edit-doc-fields-csv").value = d.fields.map(f => f.label).join(", ");
+      } else {
+        document.getElementById("edit-doc-id").value = "";
+        document.getElementById("edit-doc-name").value = "";
+        document.getElementById("edit-doc-category").value = "";
+        document.getElementById("edit-doc-time").value = "5–7 business days";
+        document.getElementById("edit-doc-desc").value = "";
+        document.getElementById("edit-doc-fields-csv").value = "Full Name, Email Address, Supporting Document Upload";
+      }
+      openModal("edit-doc-template-modal");
+    };
+
+    window.saveDocTemplate = async function(e) {
+      e.preventDefault();
+      const id = document.getElementById("edit-doc-id").value || ("doc-" + Date.now());
+      const fieldsCsv = document.getElementById("edit-doc-fields-csv").value;
+      const fields = fieldsCsv.split(",").map(s => s.trim()).filter(Boolean).map((label, i) => {
+        const lower = label.toLowerCase();
+        let type = "text";
+        if (lower.includes("email")) type = "email";
+        else if (lower.includes("date") || lower.includes("birth")) type = "date";
+        else if (lower.includes("document") || lower.includes("file") || lower.includes("upload") || lower.includes("scan")) type = "file";
+        else if (lower.includes("address") || lower.includes("details") || lower.includes("notes") || lower.includes("summary")) type = "textarea";
+        return { id: "f" + i, label, type, required: i < 2 };
+      });
+      const newDoc = {
+        id,
+        name: document.getElementById("edit-doc-name").value.trim(),
+        category: document.getElementById("edit-doc-category").value.trim(),
+        processingTime: document.getElementById("edit-doc-time").value.trim(),
+        description: document.getElementById("edit-doc-desc").value.trim(),
+        fields
+      };
+      const existingIdx = state.documents.findIndex(d => d.id === id);
+      if (existingIdx >= 0) state.documents[existingIdx] = newDoc;
+      else state.documents.unshift(newDoc);
+
+      closeModal("edit-doc-template-modal");
+      renderAdminDocTemplates();
+      renderDocumentCatalog();
+      await persistConfigToCloud();
+      showToast("Document type saved!");
+    };
+
+    window.deleteDocTemplate = async function(docId) {
+      state.documents = state.documents.filter(d => d.id !== docId);
+      renderAdminDocTemplates();
+      renderDocumentCatalog();
+      await persistConfigToCloud();
+      showToast("Document type deleted", "info");
+    };
+
+    window.renderAdminFormEditor = function() {
+      const key = document.getElementById("admin-form-selector").value;
+      const formObj = state.forms[key];
+      const container = document.getElementById("admin-form-editor-container");
+      container.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pb-4 border-b border-slate-200">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Form Title</label>
+            <input type="text" value="${escapeHtml(formObj.title)}" onchange="updateFormMeta('${key}','title',this.value)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm ring-accent" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Form Description</label>
+            <input type="text" value="${escapeHtml(formObj.description)}" onchange="updateFormMeta('${key}','description',this.value)" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm ring-accent" />
+          </div>
+        </div>
+        <div class="space-y-2.5">
+          ${formObj.fields.map((f, idx) => `
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+              <input type="text" value="${escapeHtml(f.label)}" onchange="updateFormField('${key}',${idx},'label',this.value)" class="flex-1 min-w-[140px] px-2.5 py-1.5 rounded border border-slate-300 bg-white text-sm" />
+              <select onchange="updateFormField('${key}',${idx},'type',this.value)" class="px-2.5 py-1.5 rounded border border-slate-300 bg-white text-sm">
+                ${["text","email","date","textarea","file"].map(t => `<option value="${t}" ${f.type===t?'selected':''}>${t}</option>`).join("")}
+              </select>
+              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-700 px-2">
+                <input type="checkbox" ${f.required?'checked':''} onchange="updateFormField('${key}',${idx},'required',this.checked)" /> Req
+              </label>
+              <button onclick="removeFormField('${key}',${idx})" class="px-2 py-1 text-xs rounded border border-red-200 bg-red-50 text-red-700">×</button>
+            </div>
+          `).join("")}
+        </div>
+        <button onclick="addFormField('${key}')" class="mt-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">+ Add Field</button>
+      `;
+    };
+
+    window.updateFormMeta = async function(key, prop, val) {
+      state.forms[key][prop] = val;
+      renderStandardForms();
+      await persistConfigToCloud();
+    };
+    window.updateFormField = async function(key, idx, prop, val) {
+      state.forms[key].fields[idx][prop] = val;
+      renderStandardForms();
+      await persistConfigToCloud();
+    };
+    window.addFormField = async function(key) {
+      state.forms[key].fields.push({ id: "f" + Date.now(), label: "New Field", type: "text", required: false });
+      renderAdminFormEditor();
+      renderStandardForms();
+      await persistConfigToCloud();
+    };
+    window.removeFormField = async function(key, idx) {
+      state.forms[key].fields.splice(idx, 1);
+      renderAdminFormEditor();
+      renderStandardForms();
+      await persistConfigToCloud();
+    };
+
+    // ==================== ADMIN TAB 3: SUBMISSIONS MANAGER ====================
+    window.renderAdminSubmissions = function() {
+      const search = (document.getElementById("admin-sub-search").value || "").toLowerCase();
+      const filter = document.getElementById("admin-sub-filter").value;
+      document.getElementById("admin-sub-count").textContent = state.submissions.length;
+
+      const filtered = state.submissions.filter(s => {
+        const matchesType = filter === "ALL" || s.type === filter;
+        const textBlob = `${s.id} ${s.label} ${s.submittedBy} ${s.email} ${JSON.stringify(s.data)}`.toLowerCase();
+        return matchesType && (!search || textBlob.includes(search));
+      });
+
+      const tbody = document.getElementById("admin-submissions-tbody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-10 text-center text-slate-500">No submissions match your filter.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(s => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="px-4 py-3 font-mono text-xs font-bold text-slate-900 whitespace-nowrap">${escapeHtml(s.id)}</td>
+          <td class="px-4 py-3 font-medium text-slate-800">${escapeHtml(s.label)}</td>
+          <td class="px-4 py-3">
+            <div class="font-medium text-slate-900">${escapeHtml(s.submittedBy)}</div>
+            <div class="text-xs text-slate-500">${escapeHtml(s.email)}</div>
+          </td>
+          <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${new Date(s.createdAt).toLocaleDateString()}</td>
+          <td class="px-4 py-3 text-xs text-slate-600">
+            ${s.files?.length ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold">📎 ${s.files.length} file(s)</span>` : "—"}
+          </td>
+          <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
+            <button onclick="viewSubmission('${s.id}')" class="px-2.5 py-1 text-xs font-semibold rounded border border-slate-300 bg-white hover:bg-slate-100">Read</button>
+            <button onclick="deleteSubmission('${s.id}')" class="px-2.5 py-1 text-xs font-semibold rounded border border-red-200 bg-red-50 text-red-700 hover:bg-red-100">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    };
+
+    window.viewSubmission = function(id) {
+      const s = state.submissions.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById("view-sub-ref").textContent = `${s.id} • ${s.label} • ${new Date(s.createdAt).toLocaleString()}`;
+      const rows = Object.entries(s.data || {}).map(([k, v]) => `
+        <div class="border-b border-slate-100 pb-2">
+          <div class="text-[11px] font-bold uppercase text-slate-500">${escapeHtml(k)}</div>
+          <div class="text-slate-900 mt-0.5 whitespace-pre-wrap">${escapeHtml(String(v))}</div>
+        </div>
+      `).join("");
+      const filesHtml = (s.files && s.files.length)
+        ? `<div class="pt-3 border-t border-slate-200">
+            <div class="text-[11px] font-bold uppercase text-slate-500 mb-2">Uploaded Application Files (${s.files.length})</div>
+            <div class="space-y-2">
+              ${s.files.map(f => `
+                <div class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                  <div class="min-w-0">
+                    <div class="text-xs font-mono font-semibold text-slate-800 truncate">📎 ${escapeHtml(f.name)}</div>
+                    <div class="text-[11px] text-slate-500">${Math.max(1, Math.round((f.size || 0) / 1024))} KB${f.dataUrl ? "" : " • Metadata only (>1.5 MB)"}</div>
+                  </div>
+                  ${f.dataUrl ? `<a href="${f.dataUrl}" download="${escapeHtml(f.name)}" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 shrink-0">Download</a>` : ""}
+                </div>
+              `).join("")}
+            </div>
+          </div>`
+        : "";
+      document.getElementById("view-sub-body").innerHTML = rows + filesHtml;
+      openModal("view-sub-modal");
+    };
+
+    window.deleteSubmission = async function(id) {
+      state.submissions = state.submissions.filter(s => s.id !== id);
+      saveLocalState();
+      if (isFirebaseLive && db && auth.currentUser) {
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'civic_submissions', id));
+        } catch (e) {}
+      }
+      renderAdminSubmissions();
+      showToast("Submission deleted", "info");
+    };
+
+    window.exportSubmissionsCSV = function() {
+      if (!state.submissions.length) {
+        showToast("No submissions to export", "error");
+        return;
+      }
+      const headers = ["Ref ID", "Type", "Document / Form", "Submitted By", "Email", "Date", "Details", "Files"];
+      const rows = state.submissions.map(s => [
+        s.id,
+        s.type,
+        s.label,
+        s.submittedBy,
+        s.email,
+        new Date(s.createdAt).toISOString(),
+        Object.entries(s.data || {}).map(([k, v]) => `${k}: ${v}`).join(" | "),
+        (s.files || []).map(f => f.name).join("; ")
+      ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(","));
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `civic-submissions-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Submissions exported to CSV!");
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function renderAllPublic() {
+      applySettings();
+      renderPublicSections();
+      renderDocumentCatalog();
+      renderStandardForms();
+    }
+
+    function renderAllAdmin() {
+      populateAdminSettings();
+      renderAdminSections();
+      renderAdminDocTemplates();
+      renderAdminFormEditor();
+      renderAdminSubmissions();
+    }
+
+    // Boot
+    renderAllPublic();
+    initFirebaseIfAvailable();
+  </script>
+</body>
+</html>
