@@ -333,6 +333,15 @@
               <input id="edit-banner-image" type="url" placeholder="https://example.com/banner.jpg" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm ring-accent" />
             </div>
             <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Hero Banner Subheadline</label>
+              <textarea id="edit-hero-subtitle" rows="2" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm ring-accent"></textarea>
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">GitHub Hero Backdrop Raw URL</label>
+              <input id="edit-banner-image" type="url" placeholder="https://raw.githubusercontent.com/free-cascadian-republic/civic-assets/main/hero-backdrop.jpg" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm font-mono ring-accent" />
+              <p class="text-[11px] text-slate-500 mt-1">Paste the raw GitHub URL for your hero backdrop image. A civic gradient overlay is applied automatically for readability, with fallback to the gradient preset if unreachable.</p>
+            </div>
+            <div class="md:col-span-2">
               <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Footer Text</label>
               <input id="edit-footer-text" type="text" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm ring-accent" />
             </div>
@@ -515,14 +524,14 @@
       <p id="login-mode-hint" class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3 mb-4">
         Running in <strong>Local Demo Mode</strong>. Click "Enter Demo Admin Panel" or use any credentials to test all admin features immediately.
       </p>
-      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+      <form onsubmit="handleAdminLogin(event)" autocomplete="off" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Admin Email</label>
-          <input id="login-email" type="email" value="admin@civicportal.gov" required class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm ring-accent" />
+          <input id="login-email" type="email" value="" placeholder="firstinitiallastname@fcr.gov" autocomplete="off" required class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm ring-accent" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password</label>
-          <input id="login-password" type="password" value="demo-admin" required class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm ring-accent" />
+          <input id="login-password" type="password" value="" placeholder="Enter your password" autocomplete="new-password" required class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm ring-accent" />
         </div>
         <button type="submit" class="btn-accent w-full py-2.5 rounded-lg text-sm font-semibold shadow-sm">Sign In to Control Panel</button>
       </form>
@@ -603,12 +612,12 @@
       settings: {
         siteTitle: "Free Cascadian Republic Civic Services",
         siteSubtitle: "Ran by the Ministry of State Affairs",
-        logoUrl: "https://raw.githubusercontent.com/<user>/<repo>/<branch>/logo.png",
+        logoUrl: "https://raw.githubusercontent.com/free-cascadian-republic/civic-assets/main/logo.png",
         heroTitle: "Free Cascadian Republic Civic Services",
         heroSubtitle: "Upload your completed Citizenship Application, submit general civic documents, browse published applications, or contact the Ministry of State Affairs directly.",
         accentColor: "#0f4c3a",
         bannerGradient: "emerald",
-        bannerImageUrl: "",
+        bannerImageUrl: "https://raw.githubusercontent.com/free-cascadian-republic/civic-assets/main/hero-backdrop.jpg",
         footerText: "© 2026 Free Cascadian Republic Civic Services — Ran by the Ministry of State Affairs."
       },
       sections: [
@@ -855,18 +864,30 @@
 
       const heroBg = document.getElementById("hero-bg");
       const heroOverlay = document.getElementById("hero-bg-overlay");
-      if (s.bannerImageUrl && s.bannerImageUrl.trim()) {
-        heroBg.style.background = `url('${s.bannerImageUrl.trim()}') center/cover no-repeat`;
-        heroOverlay.classList.remove("hidden");
-      } else {
-        heroOverlay.classList.add("hidden");
-        const gradMap = {
-          accent: `linear-gradient(135deg, ${s.accentColor || '#1e3a8a'} 0%, #0f172a 100%)`,
-          navy: "linear-gradient(135deg, #172554 0%, #1e3a8a 100%)",
-          emerald: "linear-gradient(135deg, #064e3b 0%, #0f766e 100%)",
-          charcoal: "linear-gradient(135deg, #18181b 0%, #334155 100%)"
+      const gradMap = {
+        accent: `linear-gradient(135deg, ${s.accentColor || '#0f4c3a'} 0%, #0f172a 100%)`,
+        navy: "linear-gradient(135deg, #172554 0%, #1e3a8a 100%)",
+        emerald: "linear-gradient(135deg, #064e3b 0%, #0f766e 100%)",
+        charcoal: "linear-gradient(135deg, #18181b 0%, #334155 100%)"
+      };
+      const fallbackGradient = gradMap[s.bannerGradient] || gradMap.emerald;
+      const cleanBannerUrl = (s.bannerImageUrl || "").trim();
+
+      if (cleanBannerUrl && !cleanBannerUrl.includes("<user>") && !cleanBannerUrl.includes("<repo>")) {
+        const testImg = new Image();
+        testImg.onload = () => {
+          heroBg.style.background = `url('${cleanBannerUrl}') center/cover no-repeat`;
+          heroOverlay.style.background = "linear-gradient(135deg, rgba(6, 78, 59, 0.78) 0%, rgba(15, 23, 42, 0.72) 100%)";
+          heroOverlay.classList.remove("hidden");
         };
-        heroBg.style.background = gradMap[s.bannerGradient] || gradMap.accent;
+        testImg.onerror = () => {
+          heroBg.style.background = fallbackGradient;
+          heroOverlay.classList.add("hidden");
+        };
+        testImg.src = cleanBannerUrl;
+      } else {
+        heroBg.style.background = fallbackGradient;
+        heroOverlay.classList.add("hidden");
       }
     }
 
