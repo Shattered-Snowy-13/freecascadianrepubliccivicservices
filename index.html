@@ -257,8 +257,8 @@
         <div>
           <div class="flex items-center gap-2.5 flex-wrap">
             <h1 class="text-xl font-bold text-slate-900">Admin Control Panel</h1>
-            <span id="persistence-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
-              Local Demo Mode
+            <span id="persistence-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+              Firebase Required
             </span>
           </div>
           <p class="text-xs text-slate-500 mt-1">Manage site appearance, sections, digital forms, public document templates, and citizen submissions.</p>
@@ -526,7 +526,7 @@
         </button>
       </div>
       <p id="login-mode-hint" class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3 mb-4">
-        Running in <strong>Local Demo Mode</strong>. Click "Enter Demo Admin Panel" or use any credentials to test all admin features immediately.
+        Sign in with your Firebase <strong>Email/Password</strong> admin account configured in the Firebase Console.
       </p>
       <form onsubmit="handleAdminLogin(event)" autocomplete="off" class="space-y-4">
         <div>
@@ -690,13 +690,14 @@
     let isAdminLoggedIn = false;
     let activeDocForModal = null;
     let isFirebaseLive = false;
+    let firebaseInitError = "";
     let db = null;
     let auth = null;
     let storage = null;
     let pendingDocTemplateFile = null;
     let appId = typeof __app_id !== 'undefined' ? __app_id : 'fcr-civic-portal';
 
-    // Initialize Firebase gracefully from external firebase-config.js (window.FIREBASE_CONFIG) or fallback env
+    // Initialize Firebase strictly from external firebase-config.js (window.FIREBASE_CONFIG) or fallback env
     async function initFirebaseIfAvailable() {
       try {
         let config = null;
@@ -707,25 +708,32 @@
           if (parsed && parsed.apiKey) config = parsed;
         }
 
-        if (config) {
-          const app = initializeApp(config);
-          db = getFirestore(app);
-          auth = getAuth(app);
-          storage = getStorage(app);
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
-          } else {
-            await signInAnonymously(auth);
-          }
-          isFirebaseLive = true;
+        if (!config) {
+          firebaseInitError = "Missing or unconfigured firebase-config.js (window.FIREBASE_CONFIG).";
+          isFirebaseLive = false;
           updatePersistenceBadge();
-          await syncFromFirestore();
+          return;
         }
+
+        const app = initializeApp(config);
+        db = getFirestore(app);
+        auth = getAuth(app);
+        storage = getStorage(app);
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        isFirebaseLive = true;
+        firebaseInitError = "";
+        updatePersistenceBadge();
+        await syncFromFirestore();
       } catch (err) {
-        console.warn("Firebase unavailable, continuing in Local Demo Mode:", err);
+        console.error("Firebase initialization failed:", err);
+        firebaseInitError = err?.message || "Failed to initialize Firebase.";
         isFirebaseLive = false;
+        updatePersistenceBadge();
       }
-      updatePersistenceBadge();
     }
 
     async function syncFromFirestore() {
@@ -739,10 +747,12 @@
           if (remote.forms) state.forms = remote.forms;
           if (remote.documents) state.documents = remote.documents;
         }
-        const subsSnap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'civic_submissions'));
-        if (!subsSnap.empty) {
+        if (auth.currentUser && !auth.currentUser.isAnonymous) {
+          const subsSnap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'civic_submissions'));
           state.submissions = subsSnap.docs.map(d => ({ id: d.id, ...d.data() }))
             .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        } else {
+          state.submissions = [];
         }
         saveLocalState();
         renderAllPublic();
@@ -754,7 +764,10 @@
 
     async function persistConfigToCloud() {
       saveLocalState();
-      if (!isFirebaseLive || !db || !auth.currentUser) return;
+      if (!isFirebaseLive || !db || !auth.currentUser || auth.currentUser.isAnonymous) {
+        showToast("Must be authenticated with Firebase Admin account to save cloud config.", "error");
+        return;
+      }
       try {
         await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'civic_config', 'main'), {
           settings: state.settings,
@@ -763,7 +776,8 @@
           documents: state.documents
         });
       } catch (e) {
-        console.warn("Cloud config save failed (saved locally):", e);
+        console.error("Cloud config save failed:", e);
+        showToast("Failed to save configuration to Firebase.", "error");
       }
     }
 
@@ -793,10 +807,11 @@
       if (isFirebaseLive) {
         badge.textContent = "Live Firebase Mode";
         badge.className = "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200";
-        if (hint) hint.innerHTML = "Connected to <strong>Live Firebase Mode</strong>. Sign in with your configured admin credentials.";
+        if (hint) hint.innerHTML = "Connected to <strong>Firebase</strong>. Sign in with your Email/Password admin account.";
       } else {
-        badge.textContent = "Local Demo Mode";
-        badge.className = "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200";
+        badge.textContent = "Firebase Disconnected";
+        badge.className = "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 border border-red-200";
+        if (hint) hint.innerHTML = `<strong>Firebase required:</strong> ${escapeHtml(firebaseInitError || "Configure firebase-config.js to authenticate.")}`;
       }
     }
 
@@ -1109,6 +1124,10 @@
     }
 
     async function recordSubmission(type, label, formEl) {
+      if (!isFirebaseLive || !db || !auth?.currentUser) {
+        showToast("Firebase connection required to submit applications.", "error");
+        return;
+      }
       const { data, files } = await collectFormData(formEl);
       const refId = "REF-" + Math.floor(100000 + Math.random() * 900000);
       const submittedBy = data["Applicant Full Name"] || data["Full Legal Name"] || data["Full Name"] || data["Your Name"] || data["Applicant Name"] || data["Owner / Authorized Representative"] || data["Lead Petitioner Name"] || "Citizen Applicant";
@@ -1123,19 +1142,21 @@
         data,
         files
       };
-      state.submissions.unshift(submission);
-      saveLocalState();
-      if (isFirebaseLive && db && auth.currentUser) {
-        try {
-          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'civic_submissions', refId), submission);
-        } catch (e) {
-          console.warn("Cloud submission save failed (saved locally):", e);
-        }
+      try {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'civic_submissions', refId), submission);
+      } catch (e) {
+        console.error("Cloud submission save failed:", e);
+        showToast("Failed to submit to Firebase. Check Firestore rules.", "error");
+        return;
+      }
+      if (isAdminLoggedIn && auth.currentUser && !auth.currentUser.isAnonymous) {
+        state.submissions.unshift(submission);
+        saveLocalState();
+        renderAdminSubmissions();
       }
       document.getElementById("confirm-ref-id").textContent = refId;
       openModal("confirm-modal");
       formEl.reset();
-      if (isAdminLoggedIn) renderAdminSubmissions();
     }
 
     window.handleStandardFormSubmit = async function(e, type) {
@@ -1167,43 +1188,59 @@
     };
 
     window.openAdminOrLogin = function() {
-      if (isAdminLoggedIn) {
+      if (isAdminLoggedIn && auth?.currentUser && !auth.currentUser.isAnonymous) {
         switchMainView("admin");
       } else {
+        isAdminLoggedIn = false;
+        document.getElementById("admin-nav-label").textContent = "Admin";
+        updatePersistenceBadge();
         openModal("admin-login-modal");
       }
     };
 
     window.handleAdminLogin = async function(e) {
       e.preventDefault();
-      const email = document.getElementById("login-email").value;
-      const password = document.getElementById("login-password").value;
-      if (isFirebaseLive && auth) {
-        try {
-          await signInWithEmailAndPassword(auth, email, password);
-        } catch (err) {
-          showToast("Demo access granted (Firebase auth skipped).", "info");
-        }
+      if (!isFirebaseLive || !auth) {
+        await initFirebaseIfAvailable();
       }
-      isAdminLoggedIn = true;
-      document.getElementById("admin-nav-label").textContent = "Admin Panel";
-      closeModal("admin-login-modal");
-      document.getElementById("login-email").value = "";
-      document.getElementById("login-password").value = "";
-      switchMainView("admin");
-      showToast("Signed in to Admin Control Panel");
+      if (!isFirebaseLive || !auth) {
+        showToast(firebaseInitError || "Firebase is not configured. Add firebase-config.js first.", "error");
+        return;
+      }
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        if (!cred.user || cred.user.isAnonymous) {
+          showToast("Email/Password admin authentication failed.", "error");
+          return;
+        }
+        isAdminLoggedIn = true;
+        document.getElementById("admin-nav-label").textContent = "Admin Panel";
+        closeModal("admin-login-modal");
+        document.getElementById("login-email").value = "";
+        document.getElementById("login-password").value = "";
+        await syncFromFirestore();
+        switchMainView("admin");
+        showToast("Authenticated with Firebase Admin account.");
+      } catch (err) {
+        console.error("Admin login error:", err);
+        showToast(err?.message || "Invalid Firebase admin credentials.", "error");
+      }
     };
 
     window.logoutAdmin = async function() {
-      if (isFirebaseLive && auth) {
+      if (auth) {
         try {
           await signOut(auth);
+          await signInAnonymously(auth);
         } catch (e) {}
       }
       isAdminLoggedIn = false;
+      state.submissions = [];
       document.getElementById("admin-nav-label").textContent = "Admin";
       switchMainView("public");
-      showToast("Signed out", "info");
+      showToast("Signed out of Admin Control Panel", "info");
     };
 
     window.switchAdminTab = function(tabName) {
@@ -1620,15 +1657,20 @@
     };
 
     window.deleteSubmission = async function(id) {
-      state.submissions = state.submissions.filter(s => s.id !== id);
-      saveLocalState();
-      if (isFirebaseLive && db && auth.currentUser) {
-        try {
-          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'civic_submissions', id));
-        } catch (e) {}
+      if (!isFirebaseLive || !db || !auth?.currentUser || auth.currentUser.isAnonymous) {
+        showToast("Authentication required to delete submissions.", "error");
+        return;
       }
-      renderAdminSubmissions();
-      showToast("Submission deleted", "info");
+      try {
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'civic_submissions', id));
+        state.submissions = state.submissions.filter(s => s.id !== id);
+        saveLocalState();
+        renderAdminSubmissions();
+        showToast("Submission deleted", "info");
+      } catch (e) {
+        console.error("Delete failed:", e);
+        showToast("Failed to delete submission.", "error");
+      }
     };
 
     window.exportSubmissionsCSV = function() {
