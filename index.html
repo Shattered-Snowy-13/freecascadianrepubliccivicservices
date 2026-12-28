@@ -763,21 +763,34 @@
     }
 
     async function persistConfigToCloud() {
-      saveLocalState();
-      if (!isFirebaseLive || !db || !auth.currentUser || auth.currentUser.isAnonymous) {
-        showToast("Must be authenticated with Firebase Admin account to save cloud config.", "error");
+      if (!isFirebaseLive || !db || !auth?.currentUser || auth.currentUser.isAnonymous) {
+        showToast("Firebase Admin authentication required to save configuration.", "error");
         return;
       }
+
+      const payload = {
+        settings: state.settings,
+        sections: state.sections,
+        forms: state.forms,
+        documents: state.documents
+      };
+
+      const approxBytes = new TextEncoder().encode(JSON.stringify(payload)).length;
+      const maxBytes = 10 * 1024 * 1024;
+      if (approxBytes > maxBytes) {
+        console.warn("Config payload exceeds limit:", approxBytes);
+        showToast("Failed to update Firebase config: payload exceeds the 10 MB limit.", "error");
+        return;
+      }
+
       try {
-        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'civic_config', 'main'), {
-          settings: state.settings,
-          sections: state.sections,
-          forms: state.forms,
-          documents: state.documents
-        });
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'civic_config', 'main'), payload);
+        saveLocalState();
       } catch (e) {
         console.error("Cloud config save failed:", e);
-        showToast("Failed to save configuration to Firebase.", "error");
+        const code = e?.code ? ` (${e.code})` : "";
+        const msg = e?.message ? `: ${e.message}` : "";
+        showToast(`Failed to update Firebase config${code}${msg}`, "error");
       }
     }
 
