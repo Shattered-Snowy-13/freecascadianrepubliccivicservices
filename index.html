@@ -339,7 +339,11 @@
             <div class="md:col-span-2">
               <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">GitHub Hero Backdrop Raw URL</label>
               <input id="edit-banner-image" type="url" placeholder="https://raw.githubusercontent.com/free-cascadian-republic/civic-assets/main/hero-backdrop.jpg" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm font-mono ring-accent" />
-              <p class="text-[11px] text-slate-500 mt-1">Paste the raw GitHub URL for your hero backdrop image. A civic gradient overlay is applied automatically for readability, with fallback to the gradient preset if unreachable.</p>
+              <div class="mt-2 flex flex-col sm:flex-row sm:items-center gap-2">
+                <input id="edit-banner-file" type="file" accept="image/*" onchange="handleBannerUpload(this)" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200" />
+                <span id="edit-banner-upload-status" class="text-[11px] text-slate-500">Or upload an image to store in Firebase Storage (fallback: local preview).</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Paste the raw GitHub URL for your hero backdrop image or upload one above. A civic gradient overlay is applied automatically for readability, with fallback to the gradient preset if unreachable.</p>
             </div>
             <div class="md:col-span-2">
               <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Footer Text</label>
@@ -590,6 +594,11 @@
             <input id="edit-doc-fields-csv" type="text" placeholder="Full Name, Email, Address, National ID, Supporting Document" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm ring-accent" />
             <p class="text-[11px] text-slate-500 mt-1">Fields containing "document", "file", or "upload" automatically render as file upload inputs.</p>
           </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Downloadable Document File (Optional)</label>
+            <input id="edit-doc-file" type="file" onchange="handleDocTemplateFileChange(this)" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 border border-dashed border-slate-300 rounded-lg p-2 bg-slate-50" />
+            <div id="edit-doc-file-preview" class="text-[11px] text-slate-600 mt-1">No downloadable template file attached.</div>
+          </div>
         </div>
         <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
           <button type="button" onclick="closeModal('edit-doc-template-modal')" class="px-4 py-2 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50">Cancel</button>
@@ -604,6 +613,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, collection, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
     const STORAGE_KEY = "fcr_civic_portal_state_v2";
 
@@ -682,6 +692,8 @@
     let isFirebaseLive = false;
     let db = null;
     let auth = null;
+    let storage = null;
+    let pendingDocTemplateFile = null;
     let appId = typeof __app_id !== 'undefined' ? __app_id : 'fcr-civic-portal';
 
     // Initialize Firebase gracefully from external firebase-config.js (window.FIREBASE_CONFIG) or fallback env
@@ -699,6 +711,7 @@
           const app = initializeApp(config);
           db = getFirestore(app);
           auth = getAuth(app);
+          storage = getStorage(app);
           if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
             await signInWithCustomToken(auth, __initial_auth_token);
           } else {
@@ -1013,9 +1026,16 @@
               </div>
             </div>
           </div>
-          <button onclick="openDocumentApplicationModal('${docItem.id}')" class="btn-accent w-full py-2.5 rounded-lg text-sm font-semibold shadow-sm">
-            Apply / Submit
-          </button>
+          <div class="space-y-2">
+            ${docItem.downloadFile?.url
+              ? `<a href="${escapeHtml(docItem.downloadFile.url)}" download="${escapeHtml(docItem.downloadFile.name || 'document')}" target="_blank" rel="noopener" class="w-full py-2 px-3 rounded-lg text-xs font-semibold border border-slate-300 text-slate-800 hover:bg-slate-50 transition flex items-center justify-center gap-1.5">
+                  <span>⬇ Download ${escapeHtml(docItem.downloadFile.name || 'Document')}</span>
+                </a>`
+              : ""}
+            <button onclick="openDocumentApplicationModal('${docItem.id}')" class="btn-accent w-full py-2.5 rounded-lg text-sm font-semibold shadow-sm">
+              Apply / Submit
+            </button>
+          </div>
         </div>
       `).join("");
     };
@@ -1168,53 +1188,111 @@
       isAdminLoggedIn = true;
       document.getElementById("admin-nav-label").textContent = "Admin Panel";
       closeModal("admin-login-modal");
+      document.getElementById("login-email").value = "";
+      document.getElementById("login-password").value = "";
       switchMainView("admin");
       showToast("Signed in to Admin Control Panel");
     };
 
     window.logoutAdmin = async function() {
+      if (isFirebaseLive && auth) {
+        try {
+          await signOut(auth);
+        } catch (e) {}
+      }
       isAdminLoggedIn = false;
       document.getElementById("admin-nav-label").textContent = "Admin";
       switchMainView("public");
-      showToast("Signed out of Admin Panel", "info");
+      showToast("Signed out", "info");
     };
 
     window.switchAdminTab = function(tabName) {
-      ["content", "builder", "submissions"].forEach(t => {
-        document.getElementById(`admin-tab-${t}`).classList.toggle("hidden", t !== tabName);
-      });
       document.querySelectorAll(".admin-tab-btn").forEach(btn => {
         const active = btn.dataset.tab === tabName;
         btn.className = active
           ? "admin-tab-btn px-4 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap transition bg-accent text-white"
           : "admin-tab-btn px-4 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:bg-white";
       });
+      ["content", "builder", "submissions"].forEach(t => {
+        const panel = document.getElementById(`admin-tab-${t}`);
+        if (panel) panel.classList.toggle("hidden", t !== tabName);
+      });
       if (tabName === "submissions") renderAdminSubmissions();
     };
 
-    // ==================== ADMIN TAB 1: CONTENT & APPEARANCE ====================
     function populateAdminSettings() {
       const s = state.settings;
-      document.getElementById("edit-site-title").value = s.siteTitle;
+      document.getElementById("edit-site-title").value = s.siteTitle || "";
       document.getElementById("edit-site-subtitle").value = s.siteSubtitle || "";
       document.getElementById("edit-logo-url").value = s.logoUrl || "";
-      document.getElementById("edit-accent-color").value = s.accentColor;
-      document.getElementById("edit-accent-hex").value = s.accentColor;
-      document.getElementById("edit-hero-title").value = s.heroTitle;
-      document.getElementById("edit-hero-subtitle").value = s.heroSubtitle;
-      document.getElementById("edit-banner-gradient").value = s.bannerGradient || "accent";
+      document.getElementById("edit-accent-color").value = s.accentColor || "#0f4c3a";
+      document.getElementById("edit-accent-hex").value = s.accentColor || "#0f4c3a";
+      document.getElementById("edit-banner-gradient").value = s.bannerGradient || "emerald";
+      document.getElementById("edit-hero-title").value = s.heroTitle || "";
+      document.getElementById("edit-hero-subtitle").value = s.heroSubtitle || "";
       document.getElementById("edit-banner-image").value = s.bannerImageUrl || "";
-      document.getElementById("edit-footer-text").value = s.footerText;
+      document.getElementById("edit-footer-text").value = s.footerText || "";
 
-      document.getElementById("edit-accent-color").oninput = (e) => {
-        document.getElementById("edit-accent-hex").value = e.target.value;
-      };
-      document.getElementById("edit-accent-hex").oninput = (e) => {
-        if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) {
-          document.getElementById("edit-accent-color").value = e.target.value;
-        }
+      const colorInput = document.getElementById("edit-accent-color");
+      const hexInput = document.getElementById("edit-accent-hex");
+      colorInput.oninput = () => { hexInput.value = colorInput.value; };
+      hexInput.oninput = () => {
+        if (/^#[0-9a-fA-F]{6}$/.test(hexInput.value)) colorInput.value = hexInput.value;
       };
     }
+
+    window.handleBannerUpload = async function(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById("edit-banner-upload-status");
+      const urlInput = document.getElementById("edit-banner-image");
+
+      if (isFirebaseLive && storage && auth?.currentUser) {
+        try {
+          statusEl.textContent = "Uploading banner to Firebase Storage...";
+          const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+          const storageRef = ref(storage, `artifacts/${appId}/public/banners/${safeName}`);
+          await uploadBytes(storageRef, file);
+          const downloadUrl = await getDownloadURL(storageRef);
+          urlInput.value = downloadUrl;
+          state.settings.bannerImageUrl = downloadUrl;
+          applySettings();
+          await persistConfigToCloud();
+          statusEl.textContent = `Uploaded to Firebase Storage: ${file.name}`;
+          showToast("Banner image stored in Firebase Storage!");
+          return;
+        } catch (err) {
+          console.warn("Firebase Storage banner upload failed, falling back to local preview:", err);
+        }
+      }
+
+      if (file.size <= 1500000) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          urlInput.value = reader.result;
+          state.settings.bannerImageUrl = reader.result;
+          applySettings();
+          saveLocalState();
+          statusEl.textContent = `Loaded locally (Demo Mode): ${file.name}`;
+          showToast("Banner image set locally (configure Firebase Storage for cloud hosting).", "info");
+        };
+        reader.readAsDataURL(file);
+      } else {
+        statusEl.textContent = "File exceeds 1.5 MB for local demo preview.";
+        showToast("Banner file too large for local preview", "error");
+      }
+    };
+
+    window.handleDocTemplateFileChange = function(input) {
+      const file = input.files && input.files[0];
+      const previewEl = document.getElementById("edit-doc-file-preview");
+      if (!file) {
+        pendingDocTemplateFile = null;
+        return;
+      }
+      pendingDocTemplateFile = file;
+      previewEl.textContent = `Selected: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
+    };
 
     window.saveSiteSettings = async function() {
       state.settings = {
@@ -1302,6 +1380,7 @@
             <span class="text-[11px] font-bold uppercase text-accent">${escapeHtml(d.category)}</span>
             <h4 class="font-bold text-slate-900 text-sm mt-0.5">${escapeHtml(d.name)}</h4>
             <p class="text-xs text-slate-600 mt-1 line-clamp-2">${escapeHtml(d.description)}</p>
+            ${d.downloadFile?.name ? `<p class="text-[11px] font-mono text-emerald-700 mt-1.5">⬇ ${escapeHtml(d.downloadFile.name)}</p>` : ""}
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-slate-200/70">
             <span class="text-[11px] text-slate-500">${d.fields.length} fields</span>
@@ -1316,6 +1395,10 @@
 
     window.openEditDocTemplateModal = function(docId) {
       const isEdit = Boolean(docId);
+      pendingDocTemplateFile = null;
+      const fileInput = document.getElementById("edit-doc-file");
+      if (fileInput) fileInput.value = "";
+      const previewEl = document.getElementById("edit-doc-file-preview");
       document.getElementById("edit-doc-modal-title").textContent = isEdit ? "Edit Document Type" : "Add New Document Type";
       if (isEdit) {
         const d = state.documents.find(x => x.id === docId);
@@ -1325,6 +1408,9 @@
         document.getElementById("edit-doc-time").value = d.processingTime || "";
         document.getElementById("edit-doc-desc").value = d.description;
         document.getElementById("edit-doc-fields-csv").value = d.fields.map(f => f.label).join(", ");
+        previewEl.textContent = d.downloadFile?.name
+          ? `Current file: ${d.downloadFile.name} (select a new file to replace)`
+          : "No downloadable template file attached.";
       } else {
         document.getElementById("edit-doc-id").value = "";
         document.getElementById("edit-doc-name").value = "";
@@ -1332,13 +1418,24 @@
         document.getElementById("edit-doc-time").value = "5–7 business days";
         document.getElementById("edit-doc-desc").value = "";
         document.getElementById("edit-doc-fields-csv").value = "Full Name, Email Address, Supporting Document Upload";
+        previewEl.textContent = "No downloadable template file attached.";
       }
       openModal("edit-doc-template-modal");
     };
 
+    async function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
     window.saveDocTemplate = async function(e) {
       e.preventDefault();
       const id = document.getElementById("edit-doc-id").value || ("doc-" + Date.now());
+      const existingDoc = state.documents.find(d => d.id === id);
       const fieldsCsv = document.getElementById("edit-doc-fields-csv").value;
       const fields = fieldsCsv.split(",").map(s => s.trim()).filter(Boolean).map((label, i) => {
         const lower = label.toLowerCase();
@@ -1349,18 +1446,41 @@
         else if (lower.includes("address") || lower.includes("details") || lower.includes("notes") || lower.includes("summary")) type = "textarea";
         return { id: "f" + i, label, type, required: i < 2 };
       });
+
+      let downloadFile = existingDoc?.downloadFile || null;
+      if (pendingDocTemplateFile) {
+        const file = pendingDocTemplateFile;
+        const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        if (isFirebaseLive && storage && auth?.currentUser) {
+          try {
+            const storageRef = ref(storage, `artifacts/${appId}/public/documents/${safeName}`);
+            await uploadBytes(storageRef, file);
+            const url = await getDownloadURL(storageRef);
+            downloadFile = { name: file.name, size: file.size, url };
+          } catch (err) {
+            console.warn("Firebase Storage doc upload failed, falling back to local data URL:", err);
+          }
+        }
+        if (!downloadFile || (!downloadFile.url && file.size <= 1500000)) {
+          const dataUrl = await readFileAsDataUrl(file);
+          downloadFile = { name: file.name, size: file.size, url: dataUrl };
+        }
+      }
+
       const newDoc = {
         id,
         name: document.getElementById("edit-doc-name").value.trim(),
         category: document.getElementById("edit-doc-category").value.trim(),
         processingTime: document.getElementById("edit-doc-time").value.trim(),
         description: document.getElementById("edit-doc-desc").value.trim(),
-        fields
+        fields,
+        downloadFile
       };
       const existingIdx = state.documents.findIndex(d => d.id === id);
       if (existingIdx >= 0) state.documents[existingIdx] = newDoc;
       else state.documents.unshift(newDoc);
 
+      pendingDocTemplateFile = null;
       closeModal("edit-doc-template-modal");
       renderAdminDocTemplates();
       renderDocumentCatalog();
